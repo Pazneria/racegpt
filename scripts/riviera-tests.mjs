@@ -12,7 +12,10 @@ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
  getItem:key=>memory.get(key),setItem:(key,value)=>memory.set(key,value)
 }});
 globalThis.document={createElement:()=>({getContext:()=>({fillRect(){},fillText(){}})})};
-const index=fs.readFileSync('index.html','utf8').split('<template')[0];
+const index=fs.readFileSync('index.html','utf8');
+assert.doesNotMatch(index,/classic|start\.ts/i);
+assert.ok(index.includes('/src/solaro/entry.js'));
+assert.doesNotMatch(fs.readFileSync('src/solaro/entry.js','utf8'),/start\.ts|\?classic/);
 for(const name of ['hud','game']){
  const source=fs.readFileSync('src/solaro/'+name+'.js','utf8');
  for(const [,id] of source.matchAll(/el\('([a-zA-Z0-9]+)'\)/g)){

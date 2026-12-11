@@ -2,224 +2,76 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="RaceGPT player guide: controls, tracks, car handling, checkpoint resets, timing, ghosts and local saves.">
-  <meta name="color-scheme" content="dark">
-  <title>RaceGPT - Player guide</title>
-  <link rel="stylesheet" href="./wiki.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09111c">
+  <meta name="description" content="Drive the three Riviera courses, set a personal best, and race friends in RaceGPT. Keyboard, touch and gamepad controls.">
+  <title>Driver’s guide · RaceGPT Riviera</title>
+  <link rel="stylesheet" href="./wiki.css?v=riviera-1">
 </head>
 <body>
   <a class="skip-link" href="#guide">Skip to guide</a>
-  <header class="site-header">
-    <a class="brand" href="../" aria-label="RaceGPT game"><span class="brand-mark" aria-hidden="true">R</span> RaceGPT</a>
-    <span class="header-label">Player guide</span>
-    <a class="play-link" href="../">Play game <span aria-hidden="true">↗</span></a>
-  </header>
-
-  <div class="page-layout">
-    <nav class="contents" aria-label="Guide sections">
-      <p class="eyebrow">In this guide</p>
-      <a href="#start"><span>01</span> First run</a>
-      <a href="#controls"><span>02</span> Controls</a>
-      <a href="#tracks"><span>03</span> Tracks</a>
-      <a href="#driving"><span>04</span> Car &amp; handling</a>
-      <a href="#timing"><span>05</span> Timing &amp; resets</a>
-      <a href="#ghosts"><span>06</span> Ghosts &amp; bests</a>
-      <a href="#settings"><span>07</span> Settings &amp; saves</a>
-      <a href="#limits"><span>08</span> Current limits</a>
-      <a href="#basis"><span>09</span> Version &amp; sources</a>
+  <header>
+    <nav aria-label="Driver’s guide">
+      <a class="brand" href="../">Race<span>GPT</span></a>
+      <a href="#courses">Courses</a>
+      <a href="#controls">Controls</a>
+      <a href="#friends">Multiplayer</a>
     </nav>
-
-    <main id="guide" tabindex="-1">
-      <div class="hero">
-        <h1>RaceGPT<br><span>Player guide</span></h1>
-        <p class="hero-copy">RaceGPT is a time-attack driving game in your browser. Drive from start to finish on any of four tracks, then try to improve your time. Ghosts show your personal best and a built-in reference run.</p>
-        <div class="hero-meta"><span>4 tracks</span><span>1 car</span><span>Personal bests</span></div>
-        <a class="button" href="../">Start driving <span aria-hidden="true">→</span></a>
-        <div class="hero-stripes" aria-hidden="true"></div>
+    <div class="hero">
+      <p class="tag">Driver’s guide</p>
+      <h1>Riviera</h1>
+      <p>Three roads along the coast. One clock to beat. Pick a course, choose a ghost and hit <strong>Start run</strong>.</p>
+      <a class="start" href="../">Play RaceGPT <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main id="guide" tabindex="-1">
+    <section id="courses">
+      <h2>Choose a course</h2>
+      <ol>
+        <li><h3>Solaro Pass</h3><p>2.59 km · Sunset</p>Start here. The opening bends give you room to learn how much speed the car carries.</li>
+        <li><h3>Porto Cielo</h3><p>3.26 km · Daylight</p>The longest route. Look past the bridge exits and set up early for the next turn.</li>
+        <li><h3>Luna Alta</h3><p>2.84 km · Midnight</p>Tight turns come in pairs. Give up a little speed on the first to line up the second.</li>
+      </ol>
+    </section>
+    <section class="split">
+      <h2>Beat the ghost</h2>
+      <div>
+        <p>Pick <strong>Touring</strong>, <strong>Sport</strong> or <strong>Apex</strong> with the Ghost button. Choose <strong>Watch</strong> to study the braking points or <strong>Solo</strong> to drive alone.</p>
+        <p>Hold the gas through the countdown. The arrow shows the next bend and a suggested speed. Brake while you’re straight, turn in toward the inside kerb, then accelerate as you unwind the steering.</p>
+        <p>Compare your time across three sectors. Use <kbd>R</kbd> to retry the last split in practice. To set a personal best, restart with <kbd>T</kbd> and drive from start to finish. Your best run stays in this browser and becomes a ghost you can race.</p>
       </div>
-
-      <section id="start" aria-labelledby="start-title">
-        <div class="section-heading"><span class="section-number">01</span><h2 id="start-title">Start your first run</h2></div>
-        <ol class="steps">
-          <li><strong>Choose a track.</strong> Test Track A is selected by default. All four tracks are available immediately; choosing another reloads the game on that track.</li>
-          <li><strong>Select Start Run.</strong> The car stays at the start through a three-second countdown. The timer begins at GO.</li>
-          <li><strong>Follow the road to the finish.</strong> Checkpoint gates record your elapsed time along the way. The goal is to finish as quickly as you can.</li>
-          <li><strong>Run again.</strong> The first completed player run becomes your local best. A faster finish replaces it and its ghost; a slower finish leaves it intact.</li>
-        </ol>
-        <p class="tip">Try short steering inputs and brake before tighter turns. Use <kbd>R</kbd> to recover from a mistake, or <kbd>Enter</kbd> for a fresh timed attempt.</p>
-      </section>
-
-      <section id="controls" aria-labelledby="controls-title">
-        <div class="section-heading"><span class="section-number">02</span><h2 id="controls-title">Controls</h2></div>
-        <h3>Keyboard</h3>
-        <dl class="control-list">
-          <div><dt>Accelerate</dt><dd><kbd>W</kbd> or <kbd>↑</kbd></dd></div>
-          <div><dt>Brake / reverse</dt><dd><kbd>S</kbd>, <kbd>↓</kbd> or <kbd>Space</kbd></dd></div>
-          <div><dt>Steer left / right</dt><dd><kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd></dd></div>
-          <div><dt>Checkpoint reset</dt><dd><kbd>R</kbd> during a run</dd></div>
-          <div><dt>Start / full restart</dt><dd><kbd>Enter</kbd> starts from the menu and restarts an attempt</dd></div>
-          <div><dt>Pause / resume</dt><dd><kbd>Esc</kbd> during a run; Resume is also in the pause menu</dd></div>
-          <div><dt>Show / hide inputs</dt><dd><kbd>I</kbd> toggles the input overlay</dd></div>
-        </dl>
-        <p>Keep holding the brake at low speed to reverse. Space uses the same brake input; it is not a separate handbrake.</p>
-        <p>In menus, use Tab to move between controls, Enter or Space to activate buttons, and arrow keys to adjust sliders. Starting or resuming a run makes the driving keys available immediately.</p>
-        <h3>Gamepad</h3>
-        <p>Use the left stick to steer, the right trigger for gas and the left trigger for brake. A / Cross resets the checkpoint and confirms from the menu or finish screen; B / Circle restarts; Start / Options pauses or resumes. These are the usual labels for standard controller buttons 0, 1 and 9. Your browser's mapping may differ, and the game uses the first connected controller.</p>
-        <aside class="notice" aria-labelledby="mobile-title">
-          <h3 id="mobile-title">Touch &amp; mobile controls</h3>
-          <p>Touch controls appear on devices with a coarse pointer, such as a touchscreen, or when the browser window is 780 px wide or less. During a run, steering is at the bottom left, Gas and Brake at the bottom right, and Reset and Pause at the top right.</p>
-          <dl class="control-list">
-            <div><dt>Left / right arrows</dt><dd>Hold to steer. Holding both arrows cancels touch steering.</dd></div>
-            <div><dt>Gas / Brake</dt><dd>Hold to accelerate or brake. You can use separate fingers for simultaneous steering, Gas and Brake. Keep holding Brake at low speed to reverse.</dd></div>
-            <div><dt>Reset</dt><dd>Press for the same checkpoint recovery as <kbd>R</kbd>. Two quick presses use the <a href="#timing">double-reset behavior</a>.</dd></div>
-            <div><dt>Pause</dt><dd>Press to open the pause menu. A second finger can press Pause while another finger holds a driving control.</dd></div>
-          </dl>
-          <p>Lifting a finger releases its control, as does an interrupted touch. Opening a menu, switching away, resizing or rotating the screen clears held keyboard and touch inputs. Press the driving controls again after rotating or resuming.</p>
-          <p><strong>Pause before switching away:</strong> leaving the game window releases held inputs but does not automatically pause the run timer.</p>
-        </aside>
-        <h3>Menus on a phone</h3>
-        <p>Tap a track, then Start Run. Menus scroll in portrait and landscape, so you can reach Settings and Return to Arcade even on a short screen. At the finish, choose Run Again or Main Menu.</p>
-        <p>From the pause menu, <strong>Resume</strong> continues the attempt and <strong>Restart Run</strong> begins a fresh countdown. <strong>Settings</strong> opens the options, <strong>Main Menu</strong> leaves the attempt while keeping saved bests, and <strong>Return to Arcade</strong> exits the game.</p>
-        <h3>Using more than one input device</h3>
-        <p>Active gamepad steering takes priority over touch, which takes priority over keyboard steering. Gas and brake each use the strongest input from the devices.</p>
-      </section>
-
-      <section id="tracks" aria-labelledby="tracks-title">
-        <div class="section-heading"><span class="section-number">03</span><h2 id="tracks-title">Tracks</h2></div>
-        <p>Each track runs from start to finish and has its own saved best. The checkpoint positions below show how far along the route each gate sits.</p>
-        <div class="track-grid">
-          <article class="track-card">
-            <p class="eyebrow">Banked bends</p>
-            <h3>Test Track A</h3>
-            <p>The default track has banked sweepers and elevation changes. Its menu description suggests a 30-60 second run, but there is no time limit.</p>
-            <p class="track-spec">1 checkpoint · about 46%</p>
-            <a href="../?track=banked-shakedown">Drive Track A <span aria-hidden="true">→</span></a>
-          </article>
-          <article class="track-card">
-            <p class="eyebrow">Higher speed</p>
-            <h3>Test Track B</h3>
-            <p>A longer track for higher-speed driving, with several banked bends and elevation changes.</p>
-            <p class="track-spec">1 checkpoint · about 50%</p>
-            <a href="../?track=test-track-b">Drive Track B <span aria-hidden="true">→</span></a>
-          </article>
-          <article class="track-card">
-            <p class="eyebrow">Banked bowl</p>
-            <h3>Test Track C</h3>
-            <p>A technical route built around a banked bowl. Control your speed through the bends.</p>
-            <p class="track-spec">2 checkpoints · about 35% &amp; 72%</p>
-            <a href="../?track=technical-bowl">Drive Track C <span aria-hidden="true">→</span></a>
-          </article>
-          <article class="track-card">
-            <p class="eyebrow">Ramp &amp; landing</p>
-            <h3>Test Track D</h3>
-            <p>A ramp and landing test with a road gap early in the route. The road is wider than on the other tracks. Carry speed into the ramp and prepare for the landing.</p>
-            <p class="track-spec">2 checkpoints · about 34% &amp; 68%</p>
-            <a href="../?track=jump-speedcheck">Drive Track D <span aria-hidden="true">→</span></a>
-          </article>
-        </div>
-      </section>
-
-      <section id="driving" aria-labelledby="driving-title">
-        <div class="section-heading"><span class="section-number">04</span><h2 id="driving-title">Car handling</h2></div>
-        <p>You drive one fixed car with seven automatic forward gears. The speedometer shows km/h and the current gear. There is no car selection, tuning or manual gear control.</p>
-        <div class="mechanic-grid">
-          <div><h3>Steering &amp; drift</h3><p>Steering becomes less responsive at high speed and has no effect while stationary. Braking while steering at speed reduces sideways grip, allowing the car to drift. Drifting does not earn points.</p></div>
-          <div><h3>Road &amp; barriers</h3><p>Driving off the road slows the car. Barriers along supported road edges can push it back or deflect it, costing speed. Collisions do not cause damage.</p></div>
-          <div><h3>Jumps &amp; landings</h3><p>The car can become airborne from ramps or road gaps. Steering in the air is weaker, and hard landings reduce speed. If you miss the road, use a checkpoint reset to recover.</p></div>
-          <div><h3>Cornering tips</h3><p>Brake earlier when a bend catches you out, then release the brake before you unintentionally reverse. Keep the car near the road when crossing timing gates.</p></div>
-        </div>
-      </section>
-
-      <section id="timing" aria-labelledby="timing-title">
-        <div class="section-heading"><span class="section-number">05</span><h2 id="timing-title">Timing &amp; resets</h2></div>
-        <div class="run-flow" aria-label="Run sequence">
-          <span><b>3 · 2 · 1</b>Countdown</span><span class="flow-arrow" aria-hidden="true">→</span>
-          <span><b>GO</b>Timer starts</span><span class="flow-arrow" aria-hidden="true">→</span>
-          <span><b>1–2 gates</b>Split recorded</span><span class="flow-arrow" aria-hidden="true">→</span>
-          <span><b>Finish</b>Time compared</span>
-        </div>
-        <dl class="timing-list">
-          <div><dt>Current</dt><dd>Elapsed simulation time for this attempt. The timer stops while paused or in Settings.</dd></div>
-          <div><dt>Best</dt><dd>Your fastest saved time on the selected track. Dashes mean there is no saved best.</dd></div>
-          <div><dt>Split</dt><dd>Total elapsed time at the latest checkpoint crossed. It is not a sector duration or a difference from your best.</dd></div>
-        </dl>
-        <p>Times are displayed as minutes:seconds.milliseconds. Cross checkpoint gates forward, in route order, and near the road to record a split. Crossing the finish forward near the road ends the attempt.</p>
-        <h3>Checkpoint reset versus full restart</h3>
-        <ul class="reset-list">
-          <li><strong>Press R once:</strong> restore the car's position, direction and velocity from roughly half a second before the last checkpoint you passed. Before any checkpoint, reset to the start.</li>
-          <li><strong>Press R twice quickly:</strong> two presses within 360 milliseconds, after a checkpoint, place the car just beyond that checkpoint with zero velocity.</li>
-          <li><strong>The timer keeps going:</strong> a checkpoint reset never rewinds elapsed time. Driving input is locked for 0.18 seconds after a reset, but no fixed time penalty is added.</li>
-          <li><strong>Press Enter for a fresh run:</strong> clear the current attempt's time, splits and recording, return to the start, and begin another countdown. Your saved best stays intact.</li>
-        </ul>
-        <p class="tip">The game does not require every checkpoint to have been passed before you finish. Checkpoints record splits and give you recovery points; they do not enforce a complete route.</p>
-      </section>
-
-      <section id="ghosts" aria-labelledby="ghosts-title">
-        <div class="section-heading"><span class="section-number">06</span><h2 id="ghosts-title">Ghosts &amp; personal bests</h2></div>
-        <p><strong>Your Best</strong> replays your fastest saved run on the selected track. It appears once you have a saved recording; the "Your best ghost" setting shows or hides it.</p>
-        <p><strong>Codex 5.5</strong> is the built-in reference driver. Its ghost replays the run used for the track's "MODEL PBS" billboard. The "Model ghosts" setting shows or hides this ghost. Neither ghost collides with your car.</p>
-        <p>A finish faster than the model reference reports how much you beat its PB by. Your own best is replaced only by a strictly faster player run. There are no unlocks, currency, medals or online player rankings in this version.</p>
-        <details>
-          <summary>Watch a built-in driving demonstration</summary>
-          <p>Autoplay drives the car and reports its finish time without replacing your personal best. Tracks C and D use their fastest built-in reference driver; A and B use the default Codex driver.</p>
-          <div class="demo-links">
-            <a href="../?autoplay&amp;track=banked-shakedown">Watch Track A</a>
-            <a href="../?autoplay&amp;track=test-track-b">Watch Track B</a>
-            <a href="../?autoplay&amp;track=technical-bowl">Watch Track C</a>
-            <a href="../?autoplay&amp;track=jump-speedcheck">Watch Track D</a>
-          </div>
-          <p class="small">The in-game billboard shows the current reference times, which can change with game updates.</p>
-        </details>
-      </section>
-
-      <section id="settings" aria-labelledby="settings-title">
-        <div class="section-heading"><span class="section-number">07</span><h2 id="settings-title">Settings &amp; saves</h2></div>
-        <p>Open Settings from the main menu or pause menu. Changes are saved as you make them.</p>
-        <dl class="settings-list">
-          <div><dt>Audio volume</dt><dd>Adjust from silent to full volume. The default is 65%. Start or resume a run to activate browser audio.</dd></div>
-          <div><dt>Your best ghost</dt><dd>Show or hide your saved player ghost. On by default; hiding it does not delete the recording.</dd></div>
-          <div><dt>Model ghosts</dt><dd>Show or hide the built-in reference ghost. On by default; its PB comparison remains available at the finish.</dd></div>
-          <div><dt>Input overlay</dt><dd>Show steering, gas, brake and input-source readouts during the run. Off by default; <kbd>I</kbd> also toggles it.</dd></div>
-        </dl>
-        <p>Settings, your selected track and one personal best with its ghost per track are saved in your browser. Returning to the menu, restarting or changing tracks keeps those bests.</p>
-        <p><strong>Keep your saves:</strong> use the same browser profile and site address. Records do not sync between devices or browsers, and there is no save import, export or cloud backup. Clearing site data removes your records; private browsing may discard them when the session ends. A local copy of the game has separate saves from the public site.</p>
-        <p>If browser storage is blocked or full, saves can fail without an error message. Opening this guide does not change game saves.</p>
-        <details>
-          <summary>Where Return to Arcade takes you</summary>
-          <p>The exit button normally returns to the Arcade. A game link can supply a custom return address, including another website. Valid destinations may be relative or use HTTP(S), but cannot contain embedded login credentials. Malformed addresses and other schemes fall back to the Arcade.</p>
-        </details>
-      </section>
-
-      <section id="limits" aria-labelledby="limits-title">
-        <div class="section-heading"><span class="section-number">08</span><h2 id="limits-title">Current limits</h2></div>
-        <ul class="limit-list">
-          <li><strong>Time attack only.</strong> There is no combat, multiplayer race, campaign, unlock tree or vehicle upgrade system.</li>
-          <li><strong>Local records only.</strong> The model billboard is a built-in reference, not an online player leaderboard.</li>
-          <li><strong>Simulation timing.</strong> The clock advances with physics steps rather than directly with wall-clock time. Very slow frames can make an attempt diverge from real elapsed time.</li>
-          <li><strong>Device support.</strong> Touch controls and phone menus were checked in Chrome emulation. Physical phones, iOS Safari, hardware gamepads and sustained mobile performance remain untested. There is no tilt steering.</li>
-          <li><strong>Graphics support.</strong> The game requires WebGL. This guide works without JavaScript.</li>
-        </ul>
-      </section>
-
-      <section id="basis" aria-labelledby="basis-title">
-        <div class="section-heading"><span class="section-number">09</span><h2 id="basis-title">Version &amp; sources</h2></div>
-        <p>Updated on <time datetime="2026-10-01">1 October 2026</time> for game version <strong>0.1.0</strong>.</p>
-        <details>
-          <summary>Source revision and mechanics references</summary>
-          <p>This guide describes the game at <a href="https://github.com/Pazneria/racegpt/commit/91cccb406ecdb9a6a733237e62f1040ffcf339cd"><code>91cccb4</code></a>. The links below point to that revision.</p>
-          <div class="source-links" aria-label="Implementation sources">
-            <a href="https://github.com/Pazneria/racegpt/blob/91cccb406ecdb9a6a733237e62f1040ffcf339cd/src/input/InputManager.ts">Controls</a>
-            <a href="https://github.com/Pazneria/racegpt/blob/91cccb406ecdb9a6a733237e62f1040ffcf339cd/src/game/Track.ts">Tracks</a>
-            <a href="https://github.com/Pazneria/racegpt/blob/91cccb406ecdb9a6a733237e62f1040ffcf339cd/src/game/Car.ts">Car physics</a>
-            <a href="https://github.com/Pazneria/racegpt/blob/91cccb406ecdb9a6a733237e62f1040ffcf339cd/src/main.ts">Timing &amp; ghosts</a>
-            <a href="https://github.com/Pazneria/racegpt/blob/91cccb406ecdb9a6a733237e62f1040ffcf339cd/src/game/Storage.ts">Settings &amp; storage</a>
-            <a href="https://github.com/Pazneria/racegpt/blob/91cccb406ecdb9a6a733237e62f1040ffcf339cd/src/ui/navigation.ts">Exit navigation</a>
-          </div>
-        </details>
-      </section>
-      <footer class="site-footer"><span>RaceGPT / Player guide</span><a href="#guide">Back to top ↑</a><a href="../">Return to game →</a></footer>
-    </main>
-  </div>
+    </section>
+    <section id="controls" class="split">
+      <h2>Controls</h2>
+      <div>
+        <table>
+          <thead><tr><th scope="col">Action</th><th scope="col">Keyboard</th><th scope="col">Gamepad</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Steer</th><td>A / D or ← / →</td><td>Left stick</td></tr>
+            <tr><th scope="row">Accelerate</th><td>W or ↑</td><td>RT</td></tr>
+            <tr><th scope="row">Brake</th><td>S or ↓</td><td>LT</td></tr>
+            <tr><th scope="row">Handbrake</th><td>Space</td><td>X</td></tr>
+            <tr><th scope="row">Camera</th><td>C</td><td>RB</td></tr>
+            <tr><th scope="row">Restart</th><td>T</td><td>B</td></tr>
+            <tr><th scope="row">Last split</th><td>R</td><td>Y</td></tr>
+            <tr><th scope="row">Pause</th><td>Esc</td><td>Start</td></tr>
+          </tbody>
+        </table>
+        <h3>Touch and sound</h3>
+        <p>Hold the steering buttons with one thumb and the pedals with the other. Tap the speaker or press <kbd>M</kbd> to toggle sound. The arcade starts muted.</p>
+        <h3>Back to the arcade</h3>
+        <p>Pause, choose <strong>Course select</strong>, then use the <strong>Arcade</strong> link or press <kbd>Esc</kbd> again to return to the aisle.</p>
+      </div>
+    </section>
+    <section id="friends" class="split">
+      <h2>Race friends</h2>
+      <div>
+        <p>Choose <strong>Multiplayer</strong> for 2–4 drivers. Host the selected course and share the invite link or 10-character room code. Keep the host tab open. Once everyone is ready, the host starts the race.</p>
+        <p>Car contact is on. Leave room beside a rival through a bend. Live races have separate results and leave your solo records alone.</p>
+        <p>Only invite people you trust. Peer-to-peer connections can reveal your IP address to other drivers.</p>
+        <a class="start" href="../">Start driving <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
 </body>
 </html>

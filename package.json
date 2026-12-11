@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "RaceGPT Riviera and Classic browser racing time trials.",
+  "description": "RaceGPT Riviera coastal time trials and live multiplayer.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc && vite build",
@@ -15,7 +15,7 @@
     "test:pb-replay": "tsx scripts/pb-replay-tests.ts",
     "test:model-pbs": "tsx scripts/model-pb-tests.ts",
     "test": "npm run test:input && npm run test:car-physics && npm run test:drivers && npm run test:pb-replay && npm run test:runtime && npm run test:model-pbs && npm run test:riviera",
-    "test:riviera": "node scripts/riviera-tests.mjs && node scripts/rooms.mjs",
+    "test:riviera": "node scripts/riviera-tests.mjs && node scripts/rooms.mjs && node docs/wiki-check.mjs",
     "typecheck": "tsc --noEmit",
     "test:input": "tsx scripts/input-tests.ts"
   },

@@ -5,13 +5,28 @@ import {personal,pbKey,read,save,recorder} from './records.js';
 import {hud,delta,gapClass} from './hud.js';
 import {motor,transmission} from './motor.js';
 
+const inArcade=window.parent!==window&&window.name==='starlite-arcade';
+function tellArcade(action){
+ if(!inArcade)return;
+ const origin=document.referrer?new URL(document.referrer).origin:location.origin;
+ window.parent.postMessage({type:'racegpt:riviera:'+action},origin)
+}
+if(inArcade){
+ const back=document.querySelector('#garage .home');
+ back.lastChild.textContent='Arcade';
+ back.setAttribute('aria-label','Back to arcade');
+ back.href='/arcade/';
+ back.addEventListener('click',event=>{event.preventDefault();tellArcade('exit')});
+ document.documentElement.dataset.cabinet='true'
+}
+
 const el=id=>document.getElementById(id);
 const bind=(id,fn)=>el(id).addEventListener('click',fn);
 const panel=el('panel'),audio=motor(),keys=new Set(),touches=new Map();
 const courses=stages.map(track),records=courses.map(personal),drivers=new Map();
 let index=Math.max(0,courses.findIndex(r=>r.id===read('course'))),ghost=1,view=0;
 let state='menu',route,opponent,driver,watching,renderer,dash,c,log;
-let time=0,last=0,acc=0,count=0,paused='',muted=read('muted')==='1';
+let time=0,last=0,acc=0,count=0,paused='',muted=inArcade||read('muted')==='1';
 let pad=null,previous=[],menuKeys='';
 const cameraNames=['Chase','Low chase','Bumper'];
 const choices=()=>[0,1,2,...(records[index]?[3]:[]),4];
@@ -56,7 +71,7 @@ function volume(){
  }
 }
 function mute(){
- muted=!muted;save('muted',muted?'1':'0');volume();audio.unlock();audio.tone(554,.17)
+ muted=!muted;if(!inArcade)save('muted',muted?'1':'0');volume();audio.unlock();audio.tone(554,.17)
 }
 const row=(name,val,cls='')=>`<div class="row"><span>${name}</span><b class="${cls}">${val}</b></div>`;
 const action=(id,name,cls='primary')=>`<button id="${id}" class="${cls}">${name}</button>`;
@@ -229,6 +244,7 @@ function input(){
 }
 function escape(){
  if(online.escape())return;
+ if(inArcade&&state==='menu'){tellArcade('exit');return}
  if(state==='paused')resume();
  else if(state==='guide')el('dismiss').click();
  else if(state==='finish'||state==='error')menu();
@@ -262,7 +278,8 @@ function padUpdate(){
    if(press(12)||press(13))rival(press(13)?1:-1);
    if(press(0)||press(9))launch();
    else if(press(2))launch(true);
-   else if(press(3))controls()
+   else if(press(3))controls();
+   else if(inArcade&&press(1))escape()
  }else if(state==='run'||state==='count'){
    if(press(9))pause();
    else if(!live&&(press(1)||watching&&press(0)))launch();
@@ -389,5 +406,6 @@ el('world').addEventListener('webglcontextlost',e=>{e.preventDefault();fail()});
 el('world').addEventListener('webglcontextrestored',()=>{renderer=null;menu()});
 menuKeys=el('hint').textContent;volume();selection();
 el('riviera').hidden=false;
+tellArcade('ready');
 if(online.invited)online.setup();
 requestAnimationFrame(frame);

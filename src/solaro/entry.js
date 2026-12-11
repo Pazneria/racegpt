@@ -1,17 +1,13 @@
-const params=new URLSearchParams(location.search);
-const legacy=['classic','track','autoplay','driver','qa','arcadeStart','showcase','inputOverlay','return'];
-const template=document.querySelector('#classic');
+import {rivieraURL} from './routes.js';
 
-if(legacy.some(key=>params.has(key))){
- document.title='RaceGPT Classic';
- document.body.replaceChildren(template.content);
- import('../start.ts')
-}else{
- template.remove();
- import('./game.js').catch(error=>{
-   console.error(error);
-   const link=document.createElement('a');
-   link.href='?classic=1';link.textContent='Open RaceGPT Classic';
-   document.body.replaceChildren('The game could not load. Refresh to retry or ',link)
- })
-}
+const canonical=rivieraURL(location.href);
+if(canonical!==location.href)history.replaceState(history.state,'',canonical);
+
+import('./game.js').catch(error=>{
+  console.error(error);
+  const retry=document.createElement('a');
+  retry.href=location.href;
+  retry.textContent='Reload Riviera';
+  retry.style.color='inherit';
+  document.body.replaceChildren('RaceGPT could not load. ',retry);
+});

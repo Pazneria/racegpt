@@ -168,6 +168,8 @@ dialog::backdrop{background:#04081998;backdrop-filter:blur(6px)}
  #garage:before{background:linear-gradient(90deg,#050b16ed,#050b16bd 32%,transparent 70%)}
  header{margin:0;position:absolute;top:2vh;right:3vw;left:auto;height:auto}
  .home,.baseLine{display:none}
+ [data-cabinet] header{flex-direction:column-reverse;align-items:flex-end;gap:4px}
+ [data-cabinet] .home{display:flex;min-height:36px}
  .stack{width:clamp(300px,38vw,405px);margin:0;gap:3vh}
  h1{width:94%;margin:0}
  .subtitle{font-size:12px}
