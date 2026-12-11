@@ -91,8 +91,7 @@ function menu(){
  selection()
 }
 // Room time continues during switches between tabs or the leave dialog.
-// Local physics uses the same fixed tick as solo. No multiplayer time can
-// overwrite a solo replay, and a host never simulates another driver's input.
+// Online results stay separate from solo replays.
 let live=null,prepared=0;
 function stopRoom(){
  prepared++;live=null;state='friends';clearInput();audio.sound(null);
@@ -115,7 +114,7 @@ async function prepareRoom(room){
    if(token!==prepared)return;
    renderer.grid(room.players,room.id);
    dash=hud(route,'',null,false,room);
-   c=car();c.d=room.grid();log=recorder(c,route);count=4;acc=0;
+   c=room.pack.mine;log={splits:[]};count=4;acc=0;
    paint(0);audio.sound(null);el('loadingName').textContent='Waiting for drivers';
    room.loaded()
  }catch(e){
@@ -273,9 +272,30 @@ function padUpdate(){
 }
 function paint(dt){
  const t=transmission(c.v),g=opponent&&!watching&&c.age<opponent.time?playback(opponent,c.age):null;
- const others=live?live.others():[];
- renderer.draw(c,g,view,t.gear,dt,others);
+ const field=live?.pack.view()||[],others=field.filter(p=>p.id!==live.id);
+ const local=field.find(p=>p.id===live.id)||c;
+ renderer.draw(local,g,view,t.gear,dt,others);
  dash.draw(c,g,t,count,others);audio.sound(c,t,route,others)
+}
+function onlineFrame(dt){
+ const room=live;
+ if(!room||room.phase!=='race')return;
+ const hits=c.hits;
+ room.pack.drive(panel.open||document.hidden?{}:input());
+ if(live!==room||room.phase!=='race')return;
+ c=room.pack.mine;
+ if(room.me.time!==null){state='waiting';audio.sound(null);return}
+ if(c.s>=route.splits[log.splits.length]){
+   log.splits.push(c.age);
+   dash.toast('Split 0'+log.splits.length+'    '+clock(c.age),c.age+2.1);audio.tone(720,.14)
+ }
+ if(c.hits>hits)rumble();
+ paint(dt)
+}
+function rumble(){
+ if(pad?.vibrationActuator?.playEffect){
+   pad.vibrationActuator.playEffect('dual-rumble',{duration:125,strongMagnitude:.62,weakMagnitude:.71}).catch(()=>{})
+ }
 }
 function update(dt){
  if(state==='count'){
@@ -284,14 +304,11 @@ function update(dt){
    else if(Math.ceil(count)!==previous)audio.tone(495);
    paint(dt);return
  }
+ if(live){onlineFrame(dt);return}
  if(watching){
    time=Math.min(opponent.time,time+dt);c=playback(opponent,time)
  }else{
-   if(live){
-     acc=Math.max(0,live.elapsed-c.age);
-     // Account for time spent asleep without replaying seconds of stale input.
-     if(acc>.75){c.age+=acc-.75;acc=.75;clearInput()}
-   }else acc+=dt;
+   acc+=dt;
    const controls=input(),hits=c.hits;
    while(acc>=STEP&&c.s<route.length){
      advance(c,route,controls);acc-=STEP;
@@ -301,25 +318,24 @@ function update(dt){
        audio.tone(720,.14)
      }
    }
-   if(c.hits>hits&&pad?.vibrationActuator?.playEffect){
-     pad.vibrationActuator.playEffect('dual-rumble',{duration:125,strongMagnitude:.62,weakMagnitude:.71}).catch(()=>{})
-   }
+   if(c.hits>hits)rumble();
  }
  paint(dt);
- if(live){
-   if(c.s>=route.length){state='waiting';audio.sound(null)}
-   live.update(c)
- }else if(watching?time>=opponent.time:c.s>=route.length)finish()
+ if(watching?time>=opponent.time:c.s>=route.length)finish()
 }
 function frame(now){
  const dt=clamp((now-last)/1000,0,.12);last=now;
  try{
    padUpdate();
-   if(state==='run'||state==='count')update(dt)
+   if(state==='run'||state==='count'||state==='waiting'&&live?.host)update(dt)
  }catch(error){console.error(error);fail()}
  requestAnimationFrame(frame)
 }
 bind('friends',online.setup);
+// Keep the host clock running for the remaining drivers when the tab is hidden.
+setInterval(()=>{
+ if(document.hidden&&live?.host&&live.phase==='race')live.pack.drive({})
+},50);
 bind('prev',()=>course(-1));bind('next',()=>course(1));bind('rival',()=>rival(1));
 bind('guide',controls);bind('menuSound',mute);bind('runSound',mute);
 bind('join',()=>launch());bind('start',()=>launch());bind('demo',()=>launch(true));

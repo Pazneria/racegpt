@@ -20,8 +20,9 @@ function effects(world,route){
    const n=crash?47:c.skid>.38&&c.v>9?Math.ceil(dt*62):0;
    for(let i=0;i<n;i++){
      const side=crash?Math.sign(c.d):rnd()<.5?1:-1;
+     const contact=crash&&c.age<c.silentUntil;
      const p=parts[slot++%count];
-     Object.assign(p,route.pose(c.s-(crash?0:1.69),c.d+side*.94,crash?.55:.09),{
+     Object.assign(p,route.pose(c.s-(contact?c.hitZ:crash?0:1.69),c.d+(contact?c.hitX:side*.94),crash?.55:.09),{
        vx:(rnd()-.5)*5-side*1.5,vy:rnd()*(crash?7:2.8),vz:(rnd()-.5)*6,life:.24+.33*rnd(),crash})
    }
    parts.forEach((p,i)=>{
@@ -40,7 +41,7 @@ export function renderer(canvas){
  const racers=new Map(),tag=new T.Vector3();
  const camera=new T.PerspectiveCamera(57,1,.085,1450);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- let world,land,hero,rival,stage,fx,sky,w,h,quality=1,slow=0,burst=0,lastGear=1;
+ let world,land,hero,rival,stage,fx,sky,w,h,lift=0,quality=1,slow=0,burst=0,lastGear=1;
  function resize(){
    w=canvas.clientWidth||innerWidth;h=canvas.clientHeight||innerHeight;
    const scale=Math.min(devicePixelRatio,Math.sqrt(1850000/(w*h)))*quality;
@@ -68,7 +69,7 @@ export function renderer(canvas){
    resize();stage=route;slow=0
  }
  function grid(players,id){
-   hero.repaint(players.length?paints[id]:'#ff5506');
+   lift=0;hero.repaint(players.length?paints[id]:'#ff5506');
    for(const model of racers.values())model.group.visible=false;
    for(const p of players){
      if(p.id===id||racers.has(p.id))continue;
@@ -86,7 +87,15 @@ export function renderer(canvas){
    camera.fov=fov;camera.updateProjectionMatrix();
    const portrait=clamp(1-camera.aspect,0,.6);
    const distance=hood?-.95:(low?5.97:6.79)+portrait*4.1+speed*.36;
-   const y=hood?1.24:low?1.62:2.58+portrait*.64;
+   // Raise the chase camera when a bumper enters the sightline behind us.
+   // The car approaching from the rear stays in the world, even at contact.
+   let close=0;
+   for(const p of others){
+     const gap=c.s-p.s;
+     if(!p.done&&gap>0)close=Math.max(close,clamp((13-gap)/7,0,1)*clamp((4.3-Math.abs(c.d-p.d))/2.4,0,1)*clamp(gap/3,0,1))
+   }
+   lift+= (close-lift)*(1-Math.exp(-dt*(close>lift?25:5)));
+   const y=hood?1.24:(low?1.62:2.58+portrait*.64)+lift*(low?1.46:.84);
    const hit=reduced?0:c.impact||0;
    const side=c.d-clamp(c.yaw*.97,-.52,.52);
    const eye=stage.pose(c.s-distance,side,y);
@@ -104,13 +113,13 @@ export function renderer(canvas){
      camera.updateMatrixWorld();
      for(const model of racers.values())model.group.visible=false;
      for(const p of others){
-       const model=racers.get(p.id),ds=p.s-c.s,dx=Math.abs(p.d-c.d);
-       if(!model||p.done||ds>290||ds<-5||dx<2.16&&ds<4.5)continue;
+       const model=racers.get(p.id),ds=p.s-c.s;
+       if(!model||p.done||ds>290||ds<-15)continue;
        model.group.visible=true;
        const point=stage.pose(p.s,p.d);
        model.update(point,p,stage.id==='luna'?1.07:land.shade(p.s),0);
        tag.set(point.x,point.y+1.74,point.z).project(camera);
-       if(ds>1&&ds<100&&Math.abs(tag.x)<.88&&tag.z>0&&tag.z<1&&tag.y<.59&&tag.y>-.54){
+       if(ds>-.5&&ds<100&&Math.abs(tag.x)<.88&&tag.z>0&&tag.z<1&&tag.y<.59&&tag.y>-.54){
          p.screen=[50+tag.x*50,50-tag.y*50]
        }
      }
