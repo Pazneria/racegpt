@@ -1,15 +1,73 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta
-      name="description"
-      content="A browser-playable 3D time-attack racing prototype."
-    />
-    <title>RaceGPT</title>
-  </head>
-  <body>
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#090f1c">
+ <meta name="description" content="Race the Riviera. Three coastal time trials, a mid-engine coupe and a ghost to beat. Play on keyboard, controller or touch.">
+ <title>RaceGPT — Riviera</title>
+ <style>body{background:#080e19;color:#fff;margin:0}#riviera[hidden]{display:none}</style>
+</head>
+<body>
+<main id="riviera" hidden>
+ <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ico-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="ico-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="ico-back" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></symbol><symbol id="ico-pad" viewBox="0 0 24 24"><path d="M7 5h10q3 0 4 6l1 6c0 3-3 3-5 1l-2-3H9l-2 3c-2 2-5 2-5-1l1-6q1-6 4-6zM6 10h4M8 8v4m7-1h.1M18 9h.1"/></symbol><symbol id="ico-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol><symbol id="ico-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5"/></symbol><symbol id="ico-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></symbol><symbol id="ico-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol><symbol id="ico-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol><symbol id="ico-ghost" viewBox="0 0 24 24"><path d="M4 20V11a8 8 0 1 1 16 0v9l-4-3-4 3-4-3zM9 10v2m6-2v2"/></symbol><symbol id="ico-swap" viewBox="0 0 24 24"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></symbol><symbol id="ico-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></symbol><symbol id="ico-restart" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 .6 6"/></symbol><symbol id="ico-flag" viewBox="0 0 24 24"><path d="M4 21V4h16l-3 5 3 5H4M9 4v10m5 0V4M4 9h13"/></symbol><symbol id="ico-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></symbol><symbol id="ico-up" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol><symbol id="ico-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol></svg>
+ <section id="garage">
+  <div class="poster"></div>
+  <header>
+   <a class="home" href="/games/"><svg class="ic" aria-hidden="true"><use href="#ico-back"/></svg>Pazneria</a>
+   <div class="tools">
+    <a href="?classic=1" class="plain" title="Original tracks and model runs">Classic</a>
+    <button id="guide" class="plain"><svg class="ic" aria-hidden="true"><use href="#ico-pad"/></svg>Controls</button>
+    <button class="square audio" aria-label="Sound" id="menuSound" aria-pressed="true" title="Sound (M)"><svg class="ic" aria-hidden="true"><use href="#ico-sound"/></svg><svg class="ic" aria-hidden="true"><use href="#ico-mute"/></svg></button>
+   </div>
+  </header>
+  <div class="stack">
+   <h1><svg class="logo" viewBox="0 0 506 68" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" aria-label="RaceGPT" role="img">
+ <g transform="translate(17,1) skewX(-14)" fill="#fffcf1">
+  <path d="M0 66V0H58L67 9V36L56 45L69 66H46L34 46H21V66ZM21 16V30H45L47 28V18L45 16Z"/>
+  <path d="M68 66 89 0H132L146 66H124L122 55H94L91 66ZM99 40H119L115 16H106Z"/>
+  <path d="M161 0H211V17H173L170 20V46L173 49H211V66H160L148 54V13Z"/>
+  <path d="M217 0H276V16H238V25H272V40H238V50H276V66H217Z"/>
+  <g fill="#ff5b1f">
+   <path d="M293 0H346V16H305L302 19V47L305 50H325V40H311V26H346V66H293L281 54V12Z"/>
+   <path d="M352 0H410L420 10V38L410 48H373V66H352ZM373 16V32H397L399 30V18L397 16Z"/>
+   <path d="M424 0H488V18H466V66H445V18H424Z"/>
+  </g>
+ </g></svg><span class="subtitle"><i></i>Riviera<i></i></span></h1>
+   <div class="selection" aria-live="polite">
+    <div class="eyebrow"><span id="stageNum">Course 01 / 03</span><div id="tabs"></div></div>
+    <div class="row"><h2 id="stageName"></h2><div class="tools"><button class="square" id="prev" aria-label="Previous course" title="Previous course"><svg class="ic" aria-hidden="true"><use href="#ico-left"/></svg></button><button class="square" id="next" aria-label="Next course" title="Next course"><svg class="ic" aria-hidden="true"><use href="#ico-right"/></svg></button></div></div>
+    <div id="facts"></div>
+   </div>
+   <button id="rival" title="Change ghost"><svg class="ic" aria-hidden="true"><use href="#ico-ghost"/></svg><span>Ghost</span><strong id="driver"></strong><span id="target"></span><svg class="ic" aria-hidden="true"><use href="#ico-swap"/></svg></button>
+   <div class="actions"><button id="start" class="primary"><svg class="ic" aria-hidden="true"><use href="#ico-flag"/></svg>Start run</button><button id="demo" class="secondary"><svg class="ic" aria-hidden="true"><use href="#ico-play"/></svg>Watch</button></div>
+   <div id="record"></div>
+  </div>
+  <div class="baseLine"><span id="hint">← → &nbsp; Course &nbsp; &nbsp; ↑ ↓ &nbsp; Ghost &nbsp; &nbsp; Enter &nbsp; Start</span><span class="caption"><i></i> Riviera &nbsp; / &nbsp; Time trial</span></div>
+ </section>
+ <div id="road" hidden>
+  <canvas id="world" aria-label="Coastal race"></canvas>
+  <div id="hud">
+   <div class="topline">
+    <div class="timing"><div class="small" id="runName"></div><div id="timer">0:00.000</div><div id="gap"></div></div>
+    <div class="tools"><button class="square audio" aria-label="Sound" id="runSound" aria-pressed="true" title="Sound (M)"><svg class="ic" aria-hidden="true"><use href="#ico-sound"/></svg><svg class="ic" aria-hidden="true"><use href="#ico-mute"/></svg></button><button class="square" id="camera" aria-label="Change camera (C)" title="Change camera (C)"><svg class="ic" aria-hidden="true"><use href="#ico-camera"/></svg></button><button class="square" id="pause" aria-label="Pause (Esc)" title="Pause (Esc)"><svg class="ic" aria-hidden="true"><use href="#ico-pause"/></svg></button></div>
+   </div>
+   <div class="progress"><span id="bar"></span><b id="s1"></b><b id="s2"></b><em id="marker"></em></div>
+   <div id="advice"><span id="arrow"><svg class="ic" aria-hidden="true"><use href="#ico-right"/></svg></span><div><strong id="meters"></strong><span id="pace"></span></div></div>
+   <div id="flash" role="status"></div><div id="toast"></div>
+   <section class="map"><canvas width="270" height="360" id="map"></canvas><div class="small" id="remaining"></div></section>
+   <div class="dial"><div class="tach"><span id="rpm"></span></div><div><b id="gear"></b><strong id="speed">0</strong><span>km/h</span></div></div>
+   <div id="touch"><div><button class="touchKey " data-key="left" aria-label="Left"><svg class="ic" aria-hidden="true"><use href="#ico-left"/></svg></button><button class="touchKey " data-key="right" aria-label="Right"><svg class="ic" aria-hidden="true"><use href="#ico-right"/></svg></button></div><div><button class="touchKey slide" data-key="slide" aria-label="Slide"><svg class="ic" aria-hidden="true"><use href="#ico-bolt"/></svg><span>Slide</span></button><button class="touchKey brake" data-key="brake" aria-label="Brake"><svg class="ic" aria-hidden="true"><use href="#ico-down"/></svg><span>Brake</span></button><button class="touchKey gas" data-key="gas" aria-label="Gas"><svg class="ic" aria-hidden="true"><use href="#ico-up"/></svg><span>Gas</span></button></div></div>
+   <button class="primary" id="join" hidden><svg class="ic" aria-hidden="true"><use href="#ico-flag"/></svg>Race this course</button>
+  </div>
+ </div>
+ <div id="loader" hidden role="status"><span class="small">Preparing course</span><strong id="loadingName"></strong><div></div></div>
+ <dialog id="panel" aria-labelledby="panelTitle">
+  <div id="panelBody"></div>
+ </dialog>
+</main>
+<noscript>Enable JavaScript to drive RaceGPT.</noscript>
+<template id="classic">
     <main id="app">
       <canvas id="game-canvas" aria-label="RaceGPT game canvas"></canvas>
       <div id="ghost-nameplates" class="ghost-nameplates" aria-hidden="true"></div>
@@ -186,6 +244,7 @@
       </div>
       <div id="countdown" class="countdown" aria-hidden="true"></div>
     </main>
-    <script type="module" src="/src/start.ts"></script>
-  </body>
+    </template>
+<script type="module" src="/src/solaro/entry.js"></script>
+</body>
 </html>
