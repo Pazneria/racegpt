@@ -1,70 +1,21 @@
-# RaceGPT
+# RaceGPT Riviera
 
-Browser-playable 3D time-attack racing MVP.
+[Play Riviera](https://pazneria.github.io/racegpt/) · [Driver’s guide](https://pazneria.github.io/racegpt/wiki/)
 
-The build target comes from the spec in `../racing-game-mvp/docs`.
+## Where things live
 
-## Controls
+- The website, Starlite Arcade and the guide all launch /racegpt/. Use the bare URL. The garage owns course selection, ghosts, controls and multiplayer.
+- index.html and src/solaro/entry.js load Riviera. src/solaro/routes.js removes retired Classic flags from bookmarks while preserving room invites.
+- src/solaro/game.js handles input and play. motion.js defines courses and simulation, records.js owns personal bests, and friends.js handles multiplayer.
+- public/solaro contains game artwork and public/wiki is the driver’s guide.
+- The old TypeScript simulation, its tests and cabinet preview remain as reference code outside the production entry graph. Do not use them as a second launcher.
 
-- `W` / Up: gas
-- `S` / Down / Space: brake and reverse after stopping
-- `A` / `D` or Left / Right: steer
-- `R`: checkpoint reset
-- Enter: full restart
-- Escape: pause
-- Gamepad: left stick steering, triggers gas/brake, face buttons reset/restart
+## Arcade integration
 
-## Run Locally
+Starlite loads the same page in a frame named starlite-arcade after the player inserts a coin. The game starts muted in that frame. Sound toggles there apply to that session only. The game signals racegpt:riviera:ready and takes over Escape for pause and menus. From the garage, Escape or the Arcade link sends racegpt:riviera:exit back to the host.
 
-```powershell
-npm.cmd install
-npm.cmd run dev
-```
+## Development
 
-Vite defaults to `http://127.0.0.1:5178`.
+Run npm ci and npm run dev, then open http://127.0.0.1:5178/. Run npm run test:riviera for the current game, rooms, routes and guide. The full repository checks also exercise the older simulation.
 
-## Build
-
-```powershell
-npm.cmd run build
-```
-
-The production base path is `/racegpt/` for GitHub Pages.
-
-## Implementation Notes
-
-The MVP uses Three.js for rendering and a custom arcade vehicle model for grounded
-track contact, drift, off-road slowdown, and low-barrier response. That kept the
-first playable version tunable without waiting on a full vehicle physics stack.
-
-## Verification
-
-```powershell
-npm.cmd test
-npm.cmd run typecheck
-npm.cmd run smoke:sim
-npm.cmd run build
-npm.cmd audit
-```
-
-`smoke:sim` runs the same car and track simulation with a deterministic driver to prove
-the first track can be completed and the checkpoint can be crossed.
-
-`npm test` covers all advertised PB driver variants, timing gates, countdown and
-restart state, frame-rate-independent autoplay, and player-record isolation.
-GitHub runs these checks on pull requests and before deploying from `main`.
-
-The billboard lists each model's PB on the selected track. The Codex ghost and
-player finish comparison use that same recorded run. On technical-bowl and
-jump-speedcheck, autoplay defaults to the fastest registered PB driver. Older PB
-variants remain available through `?autoplay&track=jump-speedcheck&driver=search-37275`.
-Replay finish text reports the measured elapsed time.
-
-## Deploy
-
-The GitHub Pages workflow builds and deploys `dist` from `main`. Once this repository
-exists under the Pazneria account, the arcade should link to:
-
-```text
-https://pazneria.github.io/racegpt/
-```
+Before publishing, run npm test, npm run typecheck, npm run smoke:sim and npm run build. GitHub Pages deploys dist from main with the /racegpt/ base path.

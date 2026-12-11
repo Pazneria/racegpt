@@ -4,7 +4,7 @@
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <meta name="theme-color" content="#090f1c">
- <meta name="description" content="Race the Riviera. Three coastal time trials, a mid-engine coupe and a ghost to beat. Play on keyboard, controller or touch.">
+ <meta name="description" content="Race the Riviera. Chase ghosts on three coastal courses or race live with up to three friends. Play on keyboard, controller or touch.">
  <title>RaceGPT — Riviera</title>
  <style>body{background:#080e19;color:#fff;margin:0}#riviera[hidden]{display:none}</style>
 </head>
@@ -16,7 +16,6 @@
   <header>
    <a class="home" href="/games/"><svg class="ic" aria-hidden="true"><use href="#ico-back"/></svg>Pazneria</a>
    <div class="tools">
-    <a href="?classic=1" class="plain" title="Original tracks and model runs">Classic</a>
     <button id="guide" class="plain"><svg class="ic" aria-hidden="true"><use href="#ico-pad"/></svg>Controls</button>
     <button class="square audio" aria-label="Sound" id="menuSound" aria-pressed="true" title="Sound (M)"><svg class="ic" aria-hidden="true"><use href="#ico-sound"/></svg><svg class="ic" aria-hidden="true"><use href="#ico-mute"/></svg></button>
    </div>
@@ -68,184 +67,6 @@
  </dialog>
 </main>
 <noscript>Enable JavaScript to drive RaceGPT.</noscript>
-<template id="classic">
-    <main id="app">
-      <canvas id="game-canvas" aria-label="RaceGPT game canvas"></canvas>
-      <div id="ghost-nameplates" class="ghost-nameplates" aria-hidden="true"></div>
-
-      <section id="menu-screen" class="screen screen--visible">
-        <div class="menu-shell">
-          <p class="eyebrow">Private Test Facility</p>
-          <h1>RaceGPT</h1>
-          <p class="menu-copy">
-            A short point-to-point time attack. One car, one checkpoint, one clean run.
-          </p>
-          <div class="track-select" aria-label="Track selection">
-            <button class="track-option" type="button" data-track-id="banked-shakedown">
-              <span class="track-card__label">Track 01</span>
-              <strong>Test Track A</strong>
-              <span>30-60 sec target - model ghost - checkpoint split</span>
-            </button>
-            <button class="track-option" type="button" data-track-id="test-track-b">
-              <span class="track-card__label">Track 02</span>
-              <strong>Test Track B</strong>
-              <span>Long route - model ghost - higher speed</span>
-            </button>
-            <button class="track-option" type="button" data-track-id="technical-bowl">
-              <span class="track-card__label">Track 03</span>
-              <strong>Test Track C</strong>
-              <span>Technical speed control - two checkpoints - banked bowl</span>
-            </button>
-            <button class="track-option" type="button" data-track-id="jump-speedcheck">
-              <span class="track-card__label">Track 04</span>
-              <strong>Test Track D</strong>
-              <span>Ramp speedcheck - fast landing - two checkpoints</span>
-            </button>
-          </div>
-          <div class="menu-actions">
-            <button id="start-button" class="primary-button" type="button">Start Run</button>
-            <button id="settings-button" type="button">Settings</button>
-            <button id="return-button" type="button">Return to Arcade</button>
-          </div>
-          <p class="small-note keyboard-note">WASD / arrows to drive - Space brakes - R resets - Enter restarts</p>
-          <p class="small-note touch-note">Hold the arrows to steer and Gas to accelerate. Hold Brake to slow down. Use both thumbs; rotate for a wider view.</p>
-        </div>
-      </section>
-
-      <section id="pause-screen" class="screen">
-        <div class="dialog">
-          <p class="eyebrow">Paused</p>
-          <h2 id="pause-track-name">Test Track A</h2>
-          <div class="menu-actions">
-            <button id="resume-button" class="primary-button" type="button">Resume</button>
-            <button id="pause-restart-button" type="button">Restart Run</button>
-            <button id="pause-settings-button" type="button">Settings</button>
-            <button id="pause-menu-button" type="button">Main Menu</button>
-            <button id="pause-return-button" type="button">Return to Arcade</button>
-          </div>
-        </div>
-      </section>
-
-      <section id="finish-screen" class="screen">
-        <div class="dialog">
-          <p class="eyebrow">Finished</p>
-          <h2 id="finish-time">--:--.---</h2>
-          <p id="finish-copy" class="menu-copy">Run complete.</p>
-          <div class="menu-actions">
-            <button id="finish-restart-button" class="primary-button" type="button">Run Again</button>
-            <button id="finish-menu-button" type="button">Main Menu</button>
-          </div>
-        </div>
-      </section>
-
-      <section id="settings-screen" class="screen">
-        <div class="dialog">
-          <p class="eyebrow">Settings</p>
-          <h2>Game Options</h2>
-          <label class="setting-row">
-            <span>Audio volume</span>
-            <input id="volume-slider" type="range" min="0" max="1" step="0.01" />
-          </label>
-          <label class="setting-row setting-row--check">
-            <span>Your best ghost</span>
-            <input id="player-ghost-toggle" type="checkbox" />
-          </label>
-          <label class="setting-row setting-row--check">
-            <span>Model ghosts</span>
-            <input id="codex-ghost-toggle" type="checkbox" />
-          </label>
-          <label class="setting-row setting-row--check">
-            <span>Input overlay</span>
-            <input id="input-overlay-toggle" type="checkbox" />
-          </label>
-          <div class="menu-actions">
-            <button id="settings-back-button" class="primary-button" type="button">Back</button>
-          </div>
-        </div>
-      </section>
-
-      <section id="hud" class="hud" aria-live="polite">
-        <div class="timing-stack">
-          <div class="time-card">
-            <span>Current</span>
-            <strong id="current-time">0:00.000</strong>
-          </div>
-          <div class="time-card">
-            <span>Best</span>
-            <strong id="best-time">--:--.---</strong>
-          </div>
-          <div class="time-card">
-            <span>Split</span>
-            <strong id="split-time">--:--.---</strong>
-          </div>
-        </div>
-        <div class="speedometer" aria-label="Speedometer">
-          <div id="speedometer-dial" class="speedometer__dial">
-            <div id="speed-needle" class="speedometer__needle"></div>
-            <div class="speedometer__hub"></div>
-            <strong id="speed-value">0</strong>
-            <span>km/h</span>
-            <b id="gear-value" class="speedometer__gear">1</b>
-          </div>
-        </div>
-        <div class="control-strip">
-          <span>R checkpoint reset</span>
-          <span>Enter restart</span>
-          <span>Esc pause</span>
-          <span>I inputs</span>
-        </div>
-        <div id="input-overlay" class="input-overlay" aria-label="Input overlay">
-          <div class="input-overlay__header">
-            <strong>Inputs</strong>
-            <span id="input-source">Keyboard</span>
-          </div>
-          <div class="input-overlay__steer" aria-label="Steering input">
-            <span>L</span>
-            <div class="input-overlay__steer-track">
-              <em id="input-steer-fill"></em>
-              <i id="input-steer-dot"></i>
-            </div>
-            <span>R</span>
-          </div>
-          <div class="input-overlay__pedals">
-            <div class="input-overlay__pedal">
-              <span>Gas</span>
-              <div class="input-overlay__bar">
-                <i id="input-throttle-fill"></i>
-              </div>
-            </div>
-            <div class="input-overlay__pedal">
-              <span>Brake</span>
-              <div class="input-overlay__bar input-overlay__bar--brake">
-                <i id="input-brake-fill"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="touch-controls" class="drive-controls" aria-label="Touch driving controls" aria-hidden="true" inert>
-        <div class="drive-tools">
-          <button type="button" data-drive-action="reset" aria-label="Reset to checkpoint">Reset</button>
-          <button type="button" data-drive-action="pause" aria-label="Pause run">Pause</button>
-        </div>
-        <div class="drive-steering" aria-label="Steering">
-          <button type="button" data-drive="left" aria-label="Steer left">&#9664;</button>
-          <button type="button" data-drive="right" aria-label="Steer right">&#9654;</button>
-        </div>
-        <div class="drive-pedals" aria-label="Pedals">
-          <button type="button" data-drive="brake">Brake</button>
-          <button type="button" data-drive="gas" aria-label="Accelerate">Gas</button>
-        </div>
-      </section>
-
-      <div id="showcase-banner" class="showcase-banner" aria-hidden="true">
-        <strong id="showcase-title">FUCK YEAH</strong>
-        <span id="showcase-copy">Clean autopilot candidate</span>
-      </div>
-      <div id="countdown" class="countdown" aria-hidden="true"></div>
-    </main>
-    </template>
 <script type="module" src="/src/solaro/entry.js"></script>
 </body>
 </html>

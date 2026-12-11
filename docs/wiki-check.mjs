@@ -1,4 +1,5 @@
-// Lightweight documentation checks; deliberately no runtime/package changes.
+import {stages,paceNames} from '../src/solaro/motion.js';
+import {rivieraURL} from '../src/solaro/routes.js';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -8,8 +9,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const wiki = path.join(root, 'public/wiki');
 const html = readFileSync(path.join(wiki, 'index.html'), 'utf8');
 const css = readFileSync(path.join(wiki, 'wiki.css'), 'utf8');
-const sourceCommit = html.match(/href="https:\/\/github\.com\/Pazneria\/racegpt\/commit\/([a-f0-9]{40})"/)?.[1];
-assert(sourceCommit, 'Missing pinned source commit');
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
 assert.equal(ids.length, new Set(ids).size, 'Duplicate IDs');
 assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, 'Exactly one h1');
@@ -17,10 +16,9 @@ assert.match(html, /<html lang="en">/);
 assert.match(html, /name="viewport"/);
 assert.match(html, /class="skip-link" href="#guide"/);
 assert.match(html, /<main id="guide" tabindex="-1">/);
-assert.match(html, /<h3 id="mobile-title">Touch &amp; mobile controls<\/h3>/);
-assert.doesNotMatch(html, /Pending verification|being implemented separately|keyboard-menu fix is in progress/);
-for (const phrase of ['simultaneous steering, Gas and Brake', 'second finger', '780 px', 'does not automatically pause the run timer', 'physical phones', 'iOS Safari', 'hardware gamepads', 'remain untested', 'embedded login credentials']) {
-  assert(html.toLowerCase().includes(phrase.toLowerCase()), `Missing verified control or limitation: ${phrase}`);
+assert.doesNotMatch(html, /Test Track|[?&]track=|classic|autoplay/i);
+for (const phrase of ['Start run', 'Watch', 'Last split', 'practice', '10-character room code', '2–4 drivers', 'Car contact is on', 'IP address', 'Arcade', ...paceNames]) {
+  assert(html.includes(phrase), 'Missing guide topic '+phrase);
 }
 const headings = [...html.matchAll(/<h[1-3]\b[^>]*>([\s\S]*?)<\/h[1-3]>/g)]
   .map(match => match[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
@@ -28,55 +26,29 @@ assert.equal(headings.length, new Set(headings).size, 'Use distinct topic/task h
 assert.match(css, /:focus-visible/);
 assert.doesNotMatch(html, /<(?:script|iframe|object|embed|form|base)\b|\bon[a-z]+\s*=|\b(?:srcdoc|target|style|http-equiv)\s*=|\bsrc(?:set)?\s*=|localStorage\.|sessionStorage\./i, 'Keep the text guide inert and links in the same tab');
 assert.doesNotMatch(html, /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-f]+;)/i, 'Escape HTML ampersands, including query separators');
-assert.doesNotMatch(css, /@import\b|url\s*\(|expression\s*\(/i, 'No fetched CSS assets or executable CSS');
-
-const trackSource = readFileSync(path.join(root, 'src/game/Track.ts'), 'utf8');
-const trackIds = [...trackSource.matchAll(/\bid: "([^"]+)"/g)].map(match => match[1]);
-const allowedLocalLinks = new Set(['../', './wiki.css', ...trackIds.flatMap(id => [
-  `../?track=${id}`, `../?autoplay&track=${id}`
-])]);
-const sourcePaths = [
-  `commit/${sourceCommit}`,
-  ...['src/input/InputManager.ts', 'src/game/Track.ts', 'src/game/Car.ts', 'src/main.ts', 'src/game/Storage.ts', 'src/ui/navigation.ts']
-    .map(file => `blob/${sourceCommit}/${file}`)
-];
-const allowedOutboundLinks = new Set(sourcePaths.map(sourcePath => `https://github.com/Pazneria/racegpt/${sourcePath}`));
-
-let localLinks = 0;
-for (const [, doubleQuoted, singleQuoted, unquoted] of html.matchAll(/\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
-  const rawHref = doubleQuoted ?? singleQuoted ?? unquoted;
-  const href = rawHref.replaceAll('&amp;', '&');
-  if (href.startsWith('#')) {
-    assert(ids.includes(href.slice(1)), `Missing anchor ${href}`);
-  } else if (href.startsWith('https://')) {
-    const url = new URL(href);
-    assert.equal(url.origin, 'https://github.com', 'Outbound source origin');
-    assert.equal(url.username + url.password, '', 'No URL credentials');
-    assert(allowedOutboundLinks.has(href), 'Outbound link must be one of the seven reviewed pinned sources');
-  } else {
-    assert(!href.startsWith('/'), `Root-absolute link breaks the Pages prefix: ${href}`);
-    assert(allowedLocalLinks.has(href), 'Local link must be a reviewed stylesheet, game or track/demo destination');
-    const urlPath = href.split(/[?#]/)[0];
-    if (urlPath === '../') {
-      assert(existsSync(path.join(root, 'index.html')), 'Missing game entry');
-    } else {
-      assert(existsSync(path.resolve(wiki, urlPath)), `Missing local file ${href}`);
-    }
-    localLinks++;
-  }
+const art = '../solaro/riviera.webp';
+assert(existsSync(path.resolve(wiki,art)));
+assert(css.includes("url('"+art+"')"));
+assert.doesNotMatch(css.replace("url('"+art+"')",''), /@import\b|url\s*\(|expression\s*\(/i);
+const links = new Set(['./wiki.css?v=riviera-1','../']);
+for (const [, href] of html.matchAll(/\bhref="([^"]+)"/g)) {
+  if (href.startsWith('#')) assert(ids.includes(href.slice(1)), 'Missing anchor '+href);
+  else assert(links.has(href), 'Unexpected destination '+href);
+}
+assert(existsSync(path.join(root,'index.html')));
+assert(html.includes('href="../"'));
+assert.equal(stages.length,3);
+for (const stage of stages) {
+  assert(html.includes('<h3>'+stage.name+'</h3>'));
+  assert(html.includes((stage.length/1000).toFixed(2)+' km · '+stage.time));
 }
 
-assert.equal(trackIds.length, 4);
-for (const id of trackIds) {
-  assert(html.includes(`href="../?track=${id}"`), `Missing player track link ${id}`);
-  assert(html.includes(`href="../?autoplay&amp;track=${id}"`), `Missing demo link ${id}`);
+const base='https://pazneria.github.io/racegpt/';
+for(const search of ['?classic=1','?autoplay&track=jump-speedcheck&driver=search-37275',
+    '?track=test-track-b&arcadeStart=1&arcadeSession=33&arcadeParentOrigin=https%3A%2F%2Fpazneria.github.io',
+    '?qa&showcase&inputOverlay&return=arcade']){
+  assert.equal(rivieraURL(base+search),base);
+  assert.equal(rivieraURL(base+search+'&ref=friend#room=ABCDEF2345'),base+'?ref=friend#room=ABCDEF2345');
 }
-for (const name of ['Test Track A', 'Test Track B', 'Test Track C', 'Test Track D']) {
-  assert(html.includes(name), `Missing track name ${name}`);
-  assert(trackSource.includes(`name: "${name}"`), `Track name drift ${name}`);
-}
-const packageVersion = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version;
-for (const phrase of ['Split', '360 milliseconds', '0.18 seconds', '65%', 'does not require every checkpoint', packageVersion]) {
-  assert(html.includes(phrase), `Missing reviewed fact ${phrase}`);
-}
-console.log(`Wiki checks passed: ${ids.length} unique IDs, ${localLinks} local links, 4 track links and 4 demos; verified touch/keyboard claims, explicit device limits, inert HTML, escaped ampersands, seven allowed HTTPS source destinations, no external assets or save access.`);
+assert.equal(rivieraURL(base+'#room=ABCDEF2345'),base+'#room=ABCDEF2345');
+console.log('Riviera guide, course facts, old game links and room invites passed.');
