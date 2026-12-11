@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {clamp,rng} from './motion.js';
 import {makeCar} from './berlinetta.js';
+import {paints} from './race-room.js';
 import {scenery} from './coast.js';
 
 function effects(world,route){
@@ -36,6 +37,7 @@ function effects(world,route){
 
 export function renderer(canvas){
  const gl=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+ const racers=new Map(),tag=new T.Vector3();
  const camera=new T.PerspectiveCamera(57,1,.085,1450);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let world,land,hero,rival,stage,fx,sky,w,h,quality=1,slow=0,burst=0,lastGear=1;
@@ -53,7 +55,7 @@ export function renderer(canvas){
      if(m.material.map)resources.add(m.material.map)
    });
    for(const res of resources)res.dispose();
-   sky?.dispose();stage=null;world=null
+   racers.clear();sky?.dispose();stage=null;world=null
  }
  async function load(route){
    if(stage===route){resize();return}
@@ -65,7 +67,16 @@ export function renderer(canvas){
    world.add(hero.group,rival.group);fx=effects(world,route);
    resize();stage=route;slow=0
  }
- function draw(c,g,view,gear,dt){
+ function grid(players,id){
+   hero.repaint(players.length?paints[id]:'#ff5506');
+   for(const model of racers.values())model.group.visible=false;
+   for(const p of players){
+     if(p.id===id||racers.has(p.id))continue;
+     const model=makeCar(sky,stage.id==='luna');
+     model.repaint(paints[p.id]);racers.set(p.id,model);world.add(model.group)
+   }
+ }
+ function draw(c,g,view,gear,dt,others=[]){
    if(w!==canvas.clientWidth||h!==canvas.clientHeight)resize();
    if(dt>.039)slow++;else slow=Math.max(0,slow-.5);
    if(slow>32&&quality>.61){quality*=.8;slow=0;resize()}
@@ -89,7 +100,22 @@ export function renderer(canvas){
    const range=g?Math.hypot(c.s-g.s,c.d-g.d):0;
    rival.group.visible=!!g&&range>1.3&&range<340&&g.s>c.s-2.5;
    if(rival.group.visible)rival.update(stage.pose(g.s,g.d),g,1,0,.64*clamp((range-1.3)/3,0,1));
+   if(racers.size){
+     camera.updateMatrixWorld();
+     for(const model of racers.values())model.group.visible=false;
+     for(const p of others){
+       const model=racers.get(p.id),ds=p.s-c.s,dx=Math.abs(p.d-c.d);
+       if(!model||p.done||ds>290||ds<-5||dx<2.16&&ds<4.5)continue;
+       model.group.visible=true;
+       const point=stage.pose(p.s,p.d);
+       model.update(point,p,stage.id==='luna'?1.07:land.shade(p.s),0);
+       tag.set(point.x,point.y+1.74,point.z).project(camera);
+       if(ds>1&&ds<100&&Math.abs(tag.x)<.88&&tag.z>0&&tag.z<1&&tag.y<.59&&tag.y>-.54){
+         p.screen=[50+tag.x*50,50-tag.y*50]
+       }
+     }
+   }
    land.update(camera,c.s,t);fx(c,dt);gl.render(world,camera)
  }
- return {load,draw,release}
+ return {load,draw,grid,release}
 }
