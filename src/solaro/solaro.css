@@ -219,3 +219,65 @@ dialog::backdrop{background:#04081998;backdrop-filter:blur(6px)}
  #hud:not(.watching) .dial{bottom:calc(var(--bot) + 130px)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Flexible rows keep the longest course and room names clear of their buttons. */
+.selection .row{container-type:inline-size}
+#stageName{font-size:clamp(24px,9.35cqw,54px);white-space:nowrap}
+#friends{justify-content:flex-start;gap:12px;font-size:clamp(15px,1.25vw,21px);font-weight:850;letter-spacing:.025em;min-height:42px;text-transform:uppercase;text-shadow:0 2px 5px #080c19}
+#friends .ic:first-child{color:#ff9566}
+#friends .ic:last-child{width:1em}
+#friends small{margin-left:auto;font-size:.78em;color:#e2edf8;font-weight:650;text-transform:none}
+#friends:hover{color:#ff9759}
+#nametags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#nametags b{position:absolute;transform:translate(-50%,-100%);font-size:clamp(12px,1.1vw,16px);font-weight:900;line-height:1.4;padding:.21em .65em;border-radius:5px;white-space:nowrap;background:#030c1fe0;border-bottom:2px solid currentColor}
+#panelBody .field{display:grid;gap:8px;color:#dae5f6;font-size:14px;font-weight:700;min-width:0}
+#panelBody input{font:600 16px DM,Arial,sans-serif;letter-spacing:.025em;padding:13px 14px;border-radius:7px;color:white;background:#081120;border:1px solid #687584;min-width:0;width:100%;outline:none;user-select:text;-webkit-user-select:text}
+#panelBody input:focus{border-color:var(--ice)}
+#panelBody .fieldbar{display:flex;align-items:stretch;gap:9px;min-width:0}
+#panelBody .fieldbar .secondary{flex:0 0 auto}
+#panelBody .fieldbar input{text-transform:uppercase;letter-spacing:.07em}
+#panelBody .roomHint{line-height:1.35;font-size:14px}
+#panelBody .roomRow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#panelBody .roomRow button{padding:0 12px;font-size:24px;min-height:39px}
+#panelBody .roomRow strong{font-size:20px;font-weight:850;font-style:italic}
+#panelBody .playerName{max-width:72%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#panelBody .invite{font-weight:900;letter-spacing:.12em;font-size:22px;color:#fff;user-select:all;-webkit-user-select:all}
+#panelBody .notice{color:#ffb788;font-size:14px}
+#panelBody .notice:empty{display:none}
+#panelBody .rank{margin-right:10px;color:var(--fog);font-size:.9em}
+#panelBody .results{display:grid;gap:7px}
+#panelBody>*{min-width:0}
+#panelBody .copy{font-size:13px;padding:0 12px;min-height:38px}
+#panelBody .actions button{padding-inline:10px}
+#panelBody .copyRow{flex-wrap:wrap}
+#hud.online #flash{font-size:clamp(56px,8vw,106px)}
+@media(min-width:761px) and (min-height:621px){
+ .stack{gap:clamp(13px,2.3vh,29px)}
+ #friends{margin-top:-.25em}
+}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ #stageName{font-size:clamp(22px,9.2cqw,43px)}
+ .stack{gap:clamp(12px,2vh,21px)}
+ .poster{min-height:clamp(213px,34vh,68vw)}
+ #friends{min-height:40px}
+ #record{top:calc(100% + 5px)}
+ #join{white-space:nowrap}
+}
+@media(orientation:landscape) and (max-height:620px){
+ .stack{gap:clamp(4px,2.25vh,14px)}
+ #friends{min-height:32px;font-size:14px}
+ .poster{min-height:0}
+ header .tools{background:#060d1855;border-radius:24px;text-shadow:0 1px 4px #000;padding:1px 4px 1px 14px}
+}
+@media(orientation:landscape) and (max-height:348px){
+ .subtitle{display:none}
+ #friends{min-height:27px}
+ h1{width:76%}
+}
+@media(max-width:375px){
+ #panelBody .invite{letter-spacing:.04em;font-size:18px}
+ #panelBody .copy{padding-inline:8px;font-size:12px}
+ #panelBody .roomRow strong{font-size:17px}
+ #panelBody button{font-size:14px}
+ #stageName{font-size:8.65cqw}
+}

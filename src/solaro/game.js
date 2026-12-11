@@ -1,4 +1,5 @@
 import './solaro.css';
+import {friends} from './friends.js';
 import {STEP,advance,car,clock,drive,paceNames,playback,resetAt,stages,track,clamp} from './motion.js';
 import {personal,pbKey,read,save,recorder} from './records.js';
 import {hud,delta,gapClass} from './hud.js';
@@ -89,7 +90,46 @@ function menu(){
  el('road').hidden=el('loader').hidden=true;el('garage').hidden=false;
  selection()
 }
+// Room time continues during switches between tabs or the leave dialog.
+// Local physics uses the same fixed tick as solo. No multiplayer time can
+// overwrite a solo replay, and a host never simulates another driver's input.
+let live=null,prepared=0;
+function stopRoom(){
+ prepared++;live=null;state='friends';clearInput();audio.sound(null);
+ el('hud').classList.remove('online');el('loader').hidden=true;
+ el('pause').setAttribute('aria-label','Pause (Esc)');el('pause').title='Pause (Esc)'
+}
+async function prepareRoom(room){
+ const token=++prepared;
+ live=room;state='loading';watching=false;opponent=null;clearInput();
+ panel.close();audio.unlock();route=courses[room.index];
+ el('garage').hidden=true;el('road').hidden=false;el('loader').hidden=false;
+ el('loadingName').textContent=route.name;el('hud').classList.add('online');
+ el('pause').setAttribute('aria-label','Race menu (Esc)');el('pause').title='Race menu (Esc)';
+ try{
+   if(!renderer){
+     const {renderer:create}=await import('./render.js');
+     renderer=create(el('world'))
+   }
+   await renderer.load(route);
+   if(token!==prepared)return;
+   renderer.grid(room.players,room.id);
+   dash=hud(route,'',null,false,room);
+   c=car();c.d=room.grid();log=recorder(c,route);count=4;acc=0;
+   paint(0);audio.sound(null);el('loadingName').textContent='Waiting for drivers';
+   room.loaded()
+ }catch(e){
+   console.error(e);
+   if(token===prepared)online.problem('This course could not load. Enable WebGL 2 and refresh the page.')
+ }
+}
+function goRoom(room){
+ if(live!==room)return;
+ state='count';el('loader').hidden=true;last=performance.now();count=4
+}
+const online=friends({modal,menu,selectIndex:()=>index,stage:prepareRoom,go:goRoom,stop:stopRoom,audio,clearInput});
 function fail(){
+ if(live){online.problem('The graphics context stopped. Reload the game to reconnect.');return}
  state='error';el('loader').hidden=true;
  modal('RaceGPT','Couldn’t load the course',
   '<p>This race needs WebGL 2 and a connection to load the scenery. Check that graphics acceleration is on and try again.</p>'+
@@ -111,6 +151,7 @@ async function launch(watch=false){
    }
    await renderer.load(route);
    if(state!=='loading')return;
+   renderer.grid([],0);
    dash=hud(route,driver,opponent,watching);
    c=car();log=recorder(c,route);time=0;acc=0;count=watching?0:2.45;
    state=watching?'run':'count';
@@ -121,6 +162,7 @@ async function launch(watch=false){
  }catch(error){console.error(error);fail()}
 }
 function pause(){
+ if(live){online.options();return}
  if(state!=='run'&&state!=='count')return;
  paused=state;pauseMenu()
 }
@@ -138,6 +180,7 @@ function resume(){
  panel.close();audio.unlock();last=performance.now();state=paused
 }
 function rewind(){
+ if(live)return;
  if(watching||state!=='run')return;
  resetAt(c,route.splits[log.splits.length-1]||0);log.invalidate();
  dash.toast('Practice · Last split',c.age+2.2)
@@ -186,6 +229,7 @@ function input(){
  }
 }
 function escape(){
+ if(online.escape())return;
  if(state==='paused')resume();
  else if(state==='guide')el('dismiss').click();
  else if(state==='finish'||state==='error')menu();
@@ -206,7 +250,7 @@ function padUpdate(){
  const press=i=>buttons[i]&&!previous[i];previous=buttons;
  if(document.hidden)return;
  if(panel.open){
-   const all=Array.from(panel.querySelectorAll('button'));
+   const all=Array.from(panel.querySelectorAll('button:not(:disabled)'));
    const i=all.indexOf(document.activeElement);
    if(press(12)||press(14))all[(i+all.length-1)%all.length]?.focus();
    if(press(13)||press(15))all[(i+1)%all.length]?.focus();
@@ -222,19 +266,20 @@ function padUpdate(){
    else if(press(3))controls()
  }else if(state==='run'||state==='count'){
    if(press(9))pause();
-   else if(press(1)||watching&&press(0))launch();
+   else if(!live&&(press(1)||watching&&press(0)))launch();
    else if(press(3))rewind();
    else if(press(5)||press(4))camera()
  }
 }
 function paint(dt){
  const t=transmission(c.v),g=opponent&&!watching&&c.age<opponent.time?playback(opponent,c.age):null;
- renderer.draw(c,g,view,t.gear,dt);
- dash.draw(c,g,t,count);audio.sound(c,t)
+ const others=live?live.others():[];
+ renderer.draw(c,g,view,t.gear,dt,others);
+ dash.draw(c,g,t,count,others);audio.sound(c,t,route,others)
 }
 function update(dt){
  if(state==='count'){
-   const previous=Math.ceil(count);count-=dt;
+   const previous=Math.ceil(count);count=live?-live.elapsed:count-dt;
    if(count<=0){state='run';count=0;audio.tone(990,.32,.25)}
    else if(Math.ceil(count)!==previous)audio.tone(495);
    paint(dt);return
@@ -242,7 +287,12 @@ function update(dt){
  if(watching){
    time=Math.min(opponent.time,time+dt);c=playback(opponent,time)
  }else{
-   acc+=dt;const controls=input(),hits=c.hits;
+   if(live){
+     acc=Math.max(0,live.elapsed-c.age);
+     // Account for time spent asleep without replaying seconds of stale input.
+     if(acc>.75){c.age+=acc-.75;acc=.75;clearInput()}
+   }else acc+=dt;
+   const controls=input(),hits=c.hits;
    while(acc>=STEP&&c.s<route.length){
      advance(c,route,controls);acc-=STEP;
      if(log.tick()){
@@ -256,7 +306,10 @@ function update(dt){
    }
  }
  paint(dt);
- if(watching?time>=opponent.time:c.s>=route.length)finish()
+ if(live){
+   if(c.s>=route.length){state='waiting';audio.sound(null)}
+   live.update(c)
+ }else if(watching?time>=opponent.time:c.s>=route.length)finish()
 }
 function frame(now){
  const dt=clamp((now-last)/1000,0,.12);last=now;
@@ -266,6 +319,7 @@ function frame(now){
  }catch(error){console.error(error);fail()}
  requestAnimationFrame(frame)
 }
+bind('friends',online.setup);
 bind('prev',()=>course(-1));bind('next',()=>course(1));bind('rival',()=>rival(1));
 bind('guide',controls);bind('menuSound',mute);bind('runSound',mute);
 bind('join',()=>launch());bind('start',()=>launch());bind('demo',()=>launch(true));
@@ -275,6 +329,7 @@ window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
  const k=e.code;
  if(k==='Escape'){e.preventDefault();if(!e.repeat)escape();return}
+ if(e.target?.tagName==='INPUT')return;
  if(k==='KeyM'){if(!e.repeat)mute();return}
  if(panel.open){
    if(k==='KeyT'&&['paused','finish'].includes(state)&&!e.repeat)launch();
@@ -290,7 +345,7 @@ window.addEventListener('keydown',e=>{
  if(['ArrowDown','ArrowUp','ArrowRight','ArrowLeft','Space'].includes(k))e.preventDefault();
  if(e.repeat)return;
  keys.add(k);
- if(k==='KeyT'||(watching&&k==='Enter'))launch();
+ if(!live&&(k==='KeyT'||(watching&&k==='Enter')))launch();
  else if(state!=='loading'){
    if(k==='KeyR')rewind();
    if(k==='KeyC')camera();
@@ -301,8 +356,8 @@ window.addEventListener('keyup',e=>{
  keys.delete(e.code);
  if(e.code==='KeyW'||e.code==='ArrowUp')keys.delete('heldGas')
 });
-window.addEventListener('blur',()=>{clearInput();pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('blur',()=>{clearInput();if(!live)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(!live)pause()}});
 for(const evt of ['pointerdown','keydown'])window.addEventListener(evt,()=>audio.unlock(),{passive:true,capture:true});
 for(const b of document.querySelectorAll('[data-key]')){
  b.addEventListener('pointerdown',e=>{
@@ -318,4 +373,5 @@ el('world').addEventListener('webglcontextlost',e=>{e.preventDefault();fail()});
 el('world').addEventListener('webglcontextrestored',()=>{renderer=null;menu()});
 menuKeys=el('hint').textContent;volume();selection();
 el('riviera').hidden=false;
+if(online.invited)online.setup();
 requestAnimationFrame(frame);

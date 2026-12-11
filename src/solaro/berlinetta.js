@@ -172,6 +172,6 @@ export function makeCar(env,night=false,ghost=false){
     if(flame.visible){flame.scale.y=burst*(.32+.18*Math.sin(c.age*83+i));flame.position.z=2.29+flame.scale.y/2}
   }
  }
- return {group,update}
+ return {group,update,repaint(color){paint.uniforms.tint.value.set(color)}}
 }
 const PI=Math.PI;

@@ -41,13 +41,14 @@
    </div>
    <button id="rival" title="Change ghost"><svg class="ic" aria-hidden="true"><use href="#ico-ghost"/></svg><span>Ghost</span><strong id="driver"></strong><span id="target"></span><svg class="ic" aria-hidden="true"><use href="#ico-swap"/></svg></button>
    <div class="actions"><button id="start" class="primary"><svg class="ic" aria-hidden="true"><use href="#ico-flag"/></svg>Start run</button><button id="demo" class="secondary"><svg class="ic" aria-hidden="true"><use href="#ico-play"/></svg>Watch</button></div>
+   <button id="friends"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3.4"/><path d="M2 20v-2a6 6 0 0 1 12 0v2M16 4a3.4 3.4 0 0 1 0 6.7M17 13c3 .2 5 2.4 5 5v2"/></svg>Multiplayer <small>2–4 drivers</small><svg class="ic" aria-hidden="true"><use href="#ico-right"/></svg></button>
    <div id="record"></div>
   </div>
   <div class="baseLine"><span id="hint">← → &nbsp; Course &nbsp; &nbsp; ↑ ↓ &nbsp; Ghost &nbsp; &nbsp; Enter &nbsp; Start</span><span class="caption"><i></i> Riviera &nbsp; / &nbsp; Time trial</span></div>
  </section>
  <div id="road" hidden>
   <canvas id="world" aria-label="Coastal race"></canvas>
-  <div id="hud">
+  <div id="hud"><div id="nametags"></div>
    <div class="topline">
     <div class="timing"><div class="small" id="runName"></div><div id="timer">0:00.000</div><div id="gap"></div></div>
     <div class="tools"><button class="square audio" aria-label="Sound" id="runSound" aria-pressed="true" title="Sound (M)"><svg class="ic" aria-hidden="true"><use href="#ico-sound"/></svg><svg class="ic" aria-hidden="true"><use href="#ico-mute"/></svg></button><button class="square" id="camera" aria-label="Change camera (C)" title="Change camera (C)"><svg class="ic" aria-hidden="true"><use href="#ico-camera"/></svg></button><button class="square" id="pause" aria-label="Pause (Esc)" title="Pause (Esc)"><svg class="ic" aria-hidden="true"><use href="#ico-pause"/></svg></button></div>
