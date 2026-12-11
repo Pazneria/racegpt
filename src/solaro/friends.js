@@ -32,7 +32,7 @@ export function friends({modal,menu,selectIndex,stage,go,stop,audio,clearInput})
     (given?'':button('hostRoom','Host · '+course.name))+
     `<label class="field">${given?'Invite code':'Join with a room code or invite link'}<div class="fieldbar"><input id="codeInput" maxlength="240" autocomplete="off" spellcheck="false" placeholder="Room code" enterkeyhint="go">${button('joinRoom','Join',given?'primary':'secondary')}</div></label>
     <p class="notice" role="status" id="warning"></p>
-    <p class="roomHint">Race live without collisions. Peer-to-peer play can reveal your IP address to other drivers. Only share invites with friends.</p>`+back('Course select'));
+    <p class="roomHint">Car contact is on. Peer-to-peer play can reveal your IP address to other drivers. Only share invites with friends.</p>`+back('Course select'));
    el('driverName').value=nickname(read('nickname'));el('codeInput').value=lastCode?display(lastCode):'';
    bind('hostRoom',()=>dial(''));bind('joinRoom',join);bind('leaveRoom',leave);
    for(const id of ['driverName','codeInput'])el(id).onkeydown=e=>{
@@ -61,7 +61,7 @@ export function friends({modal,menu,selectIndex,stage,go,stop,audio,clearInput})
    <input id="linkField" hidden readonly aria-label="Invite link">`;
    const note=room.players.length===1?'Send your invite to a friend. Keep this tab open.':host?'Everyone must be ready to start.':ready?'Waiting for the host to start.':'Ready up when you’re set.';
    modal('Multiplayer · '+room.players.length+' / 4','Race lobby',
-     inviteRow+course+'<div>'+rows+'</div><p class="roomHint">'+note+'</p>'+
+     inviteRow+course+'<div>'+rows+'</div><p class="roomHint"><strong>Contact on.</strong> '+note+'</p>'+
      button('ready',host?'Start race':ready?'Unready':'Ready up')+back(host?'Close room':'Leave room'));
    el('linkField').value=link(room);
    bind('invite',async()=>{

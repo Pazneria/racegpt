@@ -20,13 +20,13 @@ async function library(){
  return script
 }
 export function connect({code,name,index,event,fail}){
- const host=!code,roomCode=host?randomCode():code,hostID='riviera-v1-'+roomCode;
+ const host=!code,roomCode=host?randomCode():code,hostID='riviera-v2-'+roomCode;
  let peer,closed=false,open=false,retries=0,attempt,heartbeat,deadline;
  const links=new Map(),lastSeen=new Map();
  const send=(id,msg,exclude)=>{
    for(const [target,conn] of links){
      if((id!==null&&target!==id)||target===exclude||!conn.open)continue;
-     if(msg.type==='move'&&(conn.dataChannel?.bufferedAmount>24576||conn.bufferSize>4))continue;
+     if(msg.type==='field'&&(conn.dataChannel?.bufferedAmount>24576||conn.bufferSize>4))continue;
      try{conn.send(msg)}catch{conn.close()}
    }
  };
@@ -54,7 +54,7 @@ export function connect({code,name,index,event,fail}){
  }
  function watch(conn){
    let id=host?-1:0;
-   if(host&&(!conn.peer.startsWith('riviera-guest-')||conn.metadata?.version!==1)){conn.close();return}
+   if(host&&(!conn.peer.startsWith('riviera-guest-')||conn.metadata?.version!==2)){conn.close();return}
    const expire=setTimeout(()=>{if(id===-1||!conn.open)conn.close()},12000);
    conn.on('open',()=>{
      if(closed){conn.close();return}
@@ -91,13 +91,13 @@ export function connect({code,name,index,event,fail}){
      if(closed)return;
      retries=0;
      if(host)entered();
-     else if(!links.size)watch(peer.connect(hostID,{serialization:'json',reliable:true,metadata:{name:nickname(name),version:1}}))
+     else if(!links.size)watch(peer.connect(hostID,{serialization:'json',reliable:true,metadata:{name:nickname(name),version:2}}))
    });
    peer.on('connection',conn=>{if(host)watch(conn);else conn.close()});
    peer.on('call',call=>call.close());
    peer.on('error',err=>{
      if(closed)return;
-     if(err.type==='peer-unavailable'){error('Room not found. Check the invite and make sure the host is still in the lobby.');return}
+     if(err.type==='peer-unavailable'){error('Room not found. Refresh both games, then ask the host for a fresh invite.');return}
      if(open&&links.size)return;
      if(err.type==='unavailable-id')error('That room code is already taken. Create another room.');
      else if(err.type!=='network')error('Could not reach the connection service. Try again or switch networks.')
